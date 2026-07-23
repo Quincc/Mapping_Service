@@ -1,0 +1,67 @@
+[
+   {
+	"result": {
+       "created_at": 1732168860,
+       "messages": [
+           {
+               "body": "Здравствуйте меня зовут наталья слушаю вас",
+               "author": {
+                   "originator": "customer",
+                   "nickname": "Клиент"
+               },
+               "time": {
+                   "from": 0.86,
+                   "to": 3
+               }
+           },
+           {
+               "body": "Здравствуйте",
+               "author": {
+                   "originator": "operator",
+                   "nickname": "Оператор"
+               },
+               "time": {
+                   "from": 4.48,
+                   "to": 5.22
+               }
+           },
+           {
+               "body": "Пожалуйста",
+               "author": {
+                   "originator": "operator",
+                   "nickname": "System-Bot"
+               },
+               "time": {
+                   "from": 252.26,
+                   "to": 252.6
+               }
+           }
+       ],
+       "customer": {
+           "nickname": "Клиент",
+           "name": "89959879120"
+       },
+       "operators": [
+           {
+               "name": "Оператор",
+               "nickname": "Оператор"
+           },
+	    {
+               "name": "Bot",
+               "nickname": "System-bot"
+           },
+           {
+               "name": "Одесская",
+               "nickname": "operator"
+           }
+       ],
+       "options": {
+           "channel": "Wazzup",
+           "tags": [
+               "Client_id: 691019411",
+               "Operator_id: 3058"
+           ]
+       }
+     }
+   }
+]

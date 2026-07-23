@@ -1,0 +1,44 @@
+[
+  {
+    "customer_name": " Ivan Ivanov ",
+    "email": "IVAN@EMAIL.COM",
+    "birthdate": "01.01.1980",
+    "amount": 123.45,
+    "notes": "First-time customer"
+  },
+  {
+    "customer_name": "Maria Petrova",
+    "email": "maria@EXAMPLE.com",
+    "birthdate": "15.07.1992",
+    "amount": 67.00,
+    "notes": ""
+  },
+  {
+    "customer_name": "Sergey Sidorov",
+    "email": "sergey@example.COM",
+    "birthdate": "30.11.1975",
+    "amount": 250,
+    "notes": null
+  },
+  {
+    "customer_name": " Ольга Смирнова ",
+    "email": "olga.Smirnova@пример.рф",
+    "birthdate": "05.03.1985",
+    "amount": 0,
+    "notes": "Has pending order"
+  },
+  {
+    "customer_name": "张伟",
+    "email": "zhangwei@example.cn",
+    "birthdate": "12.12.1978",
+    "amount": 1999.99,
+    "notes": "VIP-клиент"
+  },
+  {
+    "customer_name": "",
+    "email": "no_name@domain.com",
+    "birthdate": "",
+    "amount": 15.5,
+    "notes": "Missing name and date"
+  }
+]

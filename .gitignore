@@ -7,3 +7,9 @@ mapping.db
 .idea/
 *.iml
 *.env
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+.venv/

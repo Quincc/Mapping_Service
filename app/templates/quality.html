@@ -1,5 +1,38 @@
-<a href="/quality/report"
-   hx-get="/quality/report"
-   hx-target="#download"
-   hx-swap="outerHTML">Скачать отчёт качества</a>
-<div id="download"></div>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Отчёт качества</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+</head>
+<body class="container">
+  <h1>Отчёт качества проекта {{ project_id }}</h1>
+  <button id="download-report" type="button">Скачать CSV</button>
+  <p id="status" role="status"></p>
+
+  <script>
+    document.getElementById("download-report").addEventListener("click", async () => {
+      const status = document.getElementById("status");
+      status.textContent = "Загрузка…";
+      const response = await fetch("/quality/report", {
+        headers: {
+          "X-PROJECT-ID": {{ project_id | tojson }},
+          "X-API-KEY": {{ api_key | tojson }}
+        }
+      });
+      if (!response.ok) {
+        status.textContent = "Отчёт пока недоступен";
+        return;
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "quality_report.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+      status.textContent = "Отчёт загружен";
+    });
+  </script>
+</body>
+</html>

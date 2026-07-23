@@ -16,7 +16,7 @@
 | **Парсинг**    | `parser`  | Определяет формат, читает в `pandas.DataFrame`.                                                            |
 | **Маппинг**    | `mapping` | Применяет JSON‑конфиг: переименование, типизация, трансформации строк.                                     |
 | **Качество**   | `quality` | Проверки (пропуски, типы, диапазоны). Формирует `reports/<project_id>/quality_report.csv`.                 |
-| **Отправка**   | `sender`  | Конвертирует DataFrame в JSON, шлёт во внешний API с ретраями и backoff’ом.                                |
+| **Отправка**   | `sender`  | Конвертирует DataFrame в JSON и отправляет во внешний API с retry для временных ошибок.                    |
 | **Управление** | `project` | CRUD проектов, выдача API‑ключей, авторизация на всех защищённых эндпойнтах.                               |
 
 ---
@@ -25,19 +25,28 @@
 
 ```
 Mapping_Service/
+├── .vscode/            # Material Icon Theme associations
 ├── app/
-│   ├── core/           # глобальные настройки (pydantic‑BaseSettings)
-│   ├── project/        # управление проектами (CRUD, auth)
-│   ├── upload/         # загрузка файлов + фоновые задачи
-│   ├── parser/         # чтение файлов в DataFrame
-│   ├── mapping/        # применение конфигураций маппинга
-│   ├── quality/        # проверки качества и отчёты
-│   ├── sender/         # отправка данных наружу
-│   └── auth/           # зависимость get_current_project
-├── templates/          # минимальный UI (HTMX + Pico.css)
+│   ├── api/
+│   │   ├── dependencies.py  # auth и FastAPI dependencies
+│   │   └── routers/         # HTTP-маршруты
+│   ├── clients/        # клиенты внешних сервисов
+│   ├── core/           # config, constants, безопасные пути
+│   ├── db/             # SQLAlchemy base, engine и sessions
+│   ├── models/         # ORM-модели
+│   ├── parsers/        # CSV/XLSX/JSON readers
+│   ├── repositories/   # доступ к данным
+│   ├── schemas/        # Pydantic DTO
+│   ├── services/       # бизнес-логика и ETL pipeline
+│   └── templates/      # UI (HTMX + Pico.css)
+├── tests/
+│   ├── api/
+│   ├── parsers/
+│   └── services/
 ├── uploads/            # сохраняемые файлы (git‑ignored)
 ├── reports/            # quality‑отчёты (git‑ignored)
-├── requirements.txt
+├── pyproject.toml      # зависимости и настройки инструментов
+├── uv.lock             # воспроизводимый lock-файл
 └── README.md           # этот файл
 ```
 
@@ -46,17 +55,14 @@ Mapping_Service/
 ## 🚀 Быстрый старт
 
 ```bash
-# 1. Клонируем и создаём venv
-python -m venv .venv && source .venv/bin/activate
+# 1. Создаём окружение и ставим runtime + dev зависимости
+uv sync --dev
 
-# 2. Ставим зависимости
-pip install -r requirements.txt
-
-# 3. Экспортируем переменные окружения (минимум)
+# 2. Экспортируем переменные окружения (минимум)
 export SENDER_ENDPOINT=https://example.com/api/v1/upload
 
-# 4. Запускаем
-uvicorn app.main:app --reload
+# 3. Запускаем
+uv run uvicorn app.main:app --reload
 ```
 
 Откройте [http://127.0.0.1:8000/upload](http://127.0.0.1:8000/upload) — UI для загрузки.
@@ -68,6 +74,8 @@ Swagger доступен на `/docs`.
 | ------------------------------------ | ------------------ | ---------------------------- |
 | `UPLOAD_DIR`                         | `./uploads`        | Каталог для RAW‑файлов       |
 | `CONFIG_DIR`                         | `./config`         | JSON‑конфиги маппинга        |
+| `REPORT_DIR`                         | `./reports`        | CSV‑отчёты качества          |
+| `SAVE_DIR`                           | `./saves`          | Нормализованные JSON‑данные  |
 | `SENDER_ENDPOINT`                    |  —                 | URL внешнего API             |
 | `ALLOWED_EXT`                        | `.csv,.xlsx,.json` | Список расширений            |
 | `DB_PATH`                            | `mapping.db`       | SQLite‑файл проектов         |
@@ -77,26 +85,34 @@ Swagger доступен на `/docs`.
 
 ## 📑 Основные API‑эндпойнты
 
-| Метод                       | URL                                   | Описание |
-| --------------------------- | ------------------------------------- | -------- |
-| `POST /projects/`           | Создать проект, вернуть `api_key`     |          |
-| `GET  /upload`              | Простая страница загрузки (HTMX form) |          |
-| `POST /upload/local`        | Загрузить файл (multipart)            |          |
-| `GET  /mapping?project_id=` | Получить JSON‑конфиг маппинга         |          |
-| `POST /mapping`             | Сохранить/обновить конфиг             |          |
-| `POST /send/manual`         | Переотправить последний файл проекта  |          |
+| Метод  | URL               | Описание                                    |
+| ------ | ----------------- | ------------------------------------------- |
+| `POST` | `/projects/`      | Создать проект и один раз вернуть `api_key` |
+| `GET`  | `/upload`         | Страница загрузки с query‑авторизацией      |
+| `POST` | `/upload/local`   | Загрузить файл через multipart              |
+| `POST` | `/upload/s3/*`    | Скачать объект из S3 в проект               |
+| `GET`  | `/mapping/`       | Получить конфигурацию маппинга              |
+| `PUT`  | `/mapping/`       | Создать или обновить конфигурацию           |
+| `POST` | `/send/manual`    | Переотправить последний файл проекта        |
+| `GET`  | `/quality/report` | Скачать CSV‑отчёт качества                  |
 
-> Все защищённые маршруты требуют заголовков `X-PROJECT-ID` и `X-API-KEY`.
+> Все защищённые API‑маршруты требуют заголовков `X-PROJECT-ID` и
+> `X-API-KEY`. Read‑ответы проектов не содержат API‑ключ.
 
 ---
 
 ## 🧪 Тестирование
 
 ```bash
-pytest -q
+uv sync --dev
+uv run pytest -q
+uv run ruff check app tests
+uv run ruff format --check app tests
+uv run python -m compileall -q app tests
 ```
 
-*Модули используют `respx` для моков HTTP и `pytest-asyncio` для async‑тестов.*
+Парсер принимает JSON‑массивы, одиночные JSON‑объекты и JSON Lines.
+Тесты используют временные каталоги и отдельную SQLite‑БД.
 
 ---
 
@@ -105,10 +121,16 @@ pytest -q
 * **FastAPI** (+ Uvicorn) — REST & UI
 * **pandas** — работа с табличными данными
 * **SQLAlchemy 2.x (async)** — хранение проектов (SQLite)
-* **httpx + backoff** — надёжные HTTP‑запросы
+* **httpx** — HTTP‑запросы с retry для transport‑ошибок и ответов 5xx
 * **structlog** — структурированное логирование
 * **HTMX + Pico.css** — минимальный фронт без сборщика
+* **uv** — Python, зависимости, lock-файл и запуск команд
+
+### Иконки каталогов
+
+Workspace рекомендует расширение `PKief.material-icon-theme`, активирует его и
+задаёт ассоциации для всех архитектурных каталогов в `.vscode/settings.json`.
 
 ---
 
-## © 2025 — Mapping Service
+## © 2026 — Mapping Service

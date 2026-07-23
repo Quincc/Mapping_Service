@@ -1,0 +1,40 @@
+{
+  "workbench.iconTheme": "material-icon-theme",
+  "material-icon-theme.folders.theme": "specific",
+  "material-icon-theme.folders.associations": {
+    ".git": "git",
+    ".idea": "config",
+    ".pytest_cache": "test",
+    ".ruff_cache": "tools",
+    ".venv": "environment",
+    ".vscode": "vscode",
+    "Docs": "docs",
+    "__pycache__": "python",
+    "api": "api",
+    "app": "app",
+    "clients": "client",
+    "config": "config",
+    "core": "core",
+    "db": "database",
+    "inspectionProfiles": "config",
+    "mapping": "mappings",
+    "models": "class",
+    "parsers": "functions",
+    "quality": "test",
+    "reports": "docs",
+    "repositories": "database",
+    "routers": "routes",
+    "saves": "archive",
+    "schemas": "class",
+    "sender": "mail",
+    "services": "controller",
+    "shelf": "archive",
+    "templates": "template",
+    "tests": "test",
+    "upload": "upload",
+    "uploads": "upload"
+  },
+  "material-icon-theme.rootFolders.associations": {
+    "Mapping_Service": "server"
+  }
+}
