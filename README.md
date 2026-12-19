@@ -118,7 +118,15 @@ uv run python -m compileall -q app tests
 
 ---
 
-## 🛠️ Технологии
+## Built With
+
+- [![Python](https://img.shields.io/badge/Python-306998?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+- [![FastAPI](https://img.shields.io/badge/FastAPI-006B5F?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+- [![pandas](https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
+- [![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-8A242B?style=for-the-badge&logo=sqlalchemy&logoColor=white)](https://www.sqlalchemy.org/)
+- [![SQLite](https://img.shields.io/badge/SQLite-06486B?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org/)
+- [![Jinja](https://img.shields.io/badge/Jinja-972323?style=for-the-badge&logo=jinja&logoColor=white)](https://jinja.palletsprojects.com/)
+- [![Amazon S3](https://img.shields.io/badge/Amazon%20S3-4A681F?style=for-the-badge)](https://aws.amazon.com/s3/)
 
 * **FastAPI** (+ Uvicorn) — REST & UI
 * **pandas** — работа с табличными данными
